@@ -495,13 +495,6 @@ CONFIG_can-utils=y
 # CONFIG_lrzsz-dev is not set
 
 #
-# mailx 
-#
-# CONFIG_mailx is not set
-# CONFIG_mailx-dbg is not set
-# CONFIG_mailx-dev is not set
-
-#
 # minicom 
 #
 # CONFIG_minicom is not set
@@ -977,89 +970,6 @@ CONFIG_pciutils=y
 # CONFIG_perl-pod is not set
 
 #
-# python 
-#
-
-#
-# python 
-#
-# CONFIG_python is not set
-# CONFIG_python-dbg is not set
-# CONFIG_python-mailbox is not set
-# CONFIG_python-resource is not set
-# CONFIG_python-compile is not set
-# CONFIG_python-math is not set
-# CONFIG_python-difflib is not set
-# CONFIG_python-gdbm is not set
-# CONFIG_python-image is not set
-# CONFIG_python-fcntl is not set
-# CONFIG_python-2to3 is not set
-# CONFIG_python-distutils is not set
-# CONFIG_python-terminal is not set
-# CONFIG_python-profile is not set
-# CONFIG_python-mmap is not set
-# CONFIG_python-robotparser is not set
-# CONFIG_python-threading is not set
-# CONFIG_python-zlib is not set
-# CONFIG_python-pickle is not set
-# CONFIG_python-xml is not set
-# CONFIG_python-lang is not set
-# CONFIG_python-email is not set
-# CONFIG_python-contextlib is not set
-# CONFIG_python-netclient is not set
-# CONFIG_python-dev is not set
-# CONFIG_python-idle is not set
-# CONFIG_python-modules is not set
-# CONFIG_python-logging is not set
-# CONFIG_python-xmlrpc is not set
-# CONFIG_python-codecs is not set
-# CONFIG_python-stringold is not set
-# CONFIG_python-argparse is not set
-# CONFIG_python-numbers is not set
-# CONFIG_python-debugger is not set
-# CONFIG_python-html is not set
-# CONFIG_python-shell is not set
-# CONFIG_python-tkinter is not set
-# CONFIG_python-textutils is not set
-# CONFIG_python-compression is not set
-# CONFIG_python-hotshot is not set
-# CONFIG_python-core is not set
-# CONFIG_python-json is not set
-# CONFIG_python-sqlite3 is not set
-# CONFIG_python-plistlib is not set
-# CONFIG_python-curses is not set
-# CONFIG_python-misc is not set
-# CONFIG_python-tests is not set
-# CONFIG_python-netserver is not set
-# CONFIG_python-multiprocessing is not set
-# CONFIG_python-syslog is not set
-# CONFIG_python-pprint is not set
-# CONFIG_python-pkgutil is not set
-# CONFIG_python-mime is not set
-# CONFIG_libpython2 is not set
-# CONFIG_python-smtpd is not set
-# CONFIG_python-pydoc is not set
-# CONFIG_python-bsddb is not set
-# CONFIG_python-re is not set
-# CONFIG_python-ctypes is not set
-# CONFIG_python-compiler is not set
-# CONFIG_python-unittest is not set
-# CONFIG_python-db is not set
-# CONFIG_python-io is not set
-# CONFIG_python-unixadmin is not set
-# CONFIG_python-datetime is not set
-# CONFIG_python-subprocess is not set
-# CONFIG_python-audio is not set
-# CONFIG_python-crypt is not set
-
-#
-# python3-nose 
-#
-# CONFIG_python3-nose is not set
-# CONFIG_python3-nose-dbg is not set
-# CONFIG_python3-nose-dev is not set
-
-#
 # python3-numpy 
 #
 # CONFIG_python3-numpy is not set
@@ -1244,7 +1154,6 @@ CONFIG_run-postinsts=y
 # CONFIG_cairo is not set
 # CONFIG_cairo-gobject is not set
 # CONFIG_cairo-script-interpreter is not set
-# CONFIG_cairo-perf-utils is not set
 # CONFIG_cairo-dbg is not set
 # CONFIG_cairo-dev is not set
 
@@ -1465,7 +1374,6 @@ CONFIG_run-postinsts=y
 # CONFIG_libgcrypt is not set
 # CONFIG_libgcrypt-dbg is not set
 # CONFIG_libgcrypt-dev is not set
-# CONFIG_dumpsexp-dev is not set
 
 #
 # libgpg-error 
@@ -1497,14 +1405,6 @@ CONFIG_run-postinsts=y
 # CONFIG_libgudev is not set
 # CONFIG_libgudev-dev is not set
 # CONFIG_libgudev-dbg is not set
-
-#
-# libhugetlbfs 
-#
-# CONFIG_libhugetlbfs is not set
-# CONFIG_libhugetlbfs-tests is not set
-# CONFIG_libhugetlbfs-dbg is not set
-# CONFIG_libhugetlbfs-dev is not set
 
 #
 # libical 
@@ -2007,6 +1907,11 @@ CONFIG_run-postinsts=y
 # CONFIG_libtirpc-dbg is not set
 
 #
+# wolfssl
+#
+# CONFIG_wolfssl is not set
+
+#
 # openssl 
 #
 # CONFIG_openssl is not set
@@ -2112,20 +2017,6 @@ CONFIG_run-postinsts=y
 # CONFIG_which is not set
 # CONFIG_which-dev is not set
 # CONFIG_which-dbg is not set
-
-#
-# xrt
-#
-# CONFIG_xrt is not set
-# CONFIG_xrt-dev is not set
-# CONFIG_xrt-dbg is not set
-
-#
-# zocl
-#
-# CONFIG_zocl is not set
-# CONFIG_zocl-dev is not set
-# CONFIG_zocl-dbg is not set
 
 #
 # opencl-clhpp
@@ -2271,21 +2162,11 @@ CONFIG_run-postinsts=y
 # CONFIG_encodings-dbg is not set
 
 #
-# epiphany 
+# libudev 
 #
-# CONFIG_epiphany is not set
-# CONFIG_epiphany-dbg is not set
-# CONFIG_epiphany-dev is not set
-
-#
-# eudev 
-#
-# CONFIG_eudev is not set
 # CONFIG_libudev is not set
-# CONFIG_eudev-dev is not set
-# CONFIG_eudev-dbg is not set
-# CONFIG_eudev-hwdb is not set
 CONFIG_udev-extraconf=y
+# CONFIG_linux-xlnx-udev-rules is not set
 
 #
 # fbset 
@@ -2642,13 +2523,6 @@ CONFIG_packagegroup-core-ssh-dropbear=y
 # CONFIG_packagegroup-core-x11-dev is not set
 # CONFIG_packagegroup-core-x11-utils is not set
 # CONFIG_packagegroup-core-x11-utils-dev is not set
-
-#
-# packagegroup-core-x11-base 
-#
-# CONFIG_packagegroup-core-x11-base is not set
-# CONFIG_packagegroup-core-x11-base-dev is not set
-# CONFIG_packagegroup-core-x11-base-dbg is not set
 
 #
 # packagegroup-core-x11-xserver 
@@ -3136,13 +3010,6 @@ CONFIG_tcf-agent=y
 # CONFIG_watchdog-config-dev is not set
 
 #
-# webkitgtk 
-#
-# CONFIG_webkitgtk is not set
-# CONFIG_webkitgtk-dbg is not set
-# CONFIG_webkitgtk-dev is not set
-
-#
 # x11perf 
 #
 # CONFIG_x11perf is not set
@@ -3212,13 +3079,6 @@ CONFIG_tcf-agent=y
 # CONFIG_xf86-input-evdev is not set
 # CONFIG_xf86-input-evdev-dbg is not set
 # CONFIG_xf86-input-evdev-dev is not set
-
-#
-# xf86-input-keyboard 
-#
-# CONFIG_xf86-input-keyboard is not set
-# CONFIG_xf86-input-keyboard-dev is not set
-# CONFIG_xf86-input-keyboard-dbg is not set
 
 #
 # xf86-input-mouse 
@@ -3424,6 +3284,13 @@ CONFIG_bridge-utils=y
 # CONFIG_wpa-supplicant-dbg is not set
 
 #
+# ntp
+#
+# CONFIG_ntp is not set
+# CONFIG_ntp-dev is not set
+# CONFIG_ntp-dbg is not set
+
+#
 # optional 
 #
 
@@ -3494,7 +3361,6 @@ CONFIG_u-boot-tools=y
 # CONFIG_libdrm-tests is not set
 # CONFIG_libdrm-freedreno is not set
 # CONFIG_libdrm-radeon is not set
-# CONFIG_libdrm-kms is not set
 
 #
 # xcursor-transparent-theme 
@@ -3579,14 +3445,6 @@ CONFIG_u-boot-tools=y
 # CONFIG_gnome-common is not set
 # CONFIG_gnome-common-dbg is not set
 # CONFIG_gnome-common-dev is not set
-
-#
-# gnome-desktop3 
-#
-# CONFIG_gnome-desktop3 is not set
-# CONFIG_gnome-desktop3-dbg is not set
-# CONFIG_gnome-desktop3-dev is not set
-# CONFIG_libgnome-desktop3 is not set
 
 #
 # gnome-themes-standard 
@@ -3838,124 +3696,62 @@ CONFIG_u-boot-tools=y
 #
 
 #
-# packagegroup-petalinux 
+# packagegroup-xilinx-audio 
 #
-# CONFIG_packagegroup-petalinux is not set
-# CONFIG_packagegroup-petalinux-dev is not set
-# CONFIG_packagegroup-petalinux-dbg is not set
+# CONFIG_packagegroup-xilinx-audio is not set
+# CONFIG_packagegroup-xilinx-audio-dbg is not set
+# CONFIG_packagegroup-xilinx-audio-dev is not set
 
 #
-# packagegroup-petalinux-audio 
+# packagegroup-lmsensors 
 #
-# CONFIG_packagegroup-petalinux-audio is not set
-# CONFIG_packagegroup-petalinux-audio-dbg is not set
-# CONFIG_packagegroup-petalinux-audio-dev is not set
+# CONFIG_packagegroup-lmsensors is not set
+# CONFIG_packagegroup-lmsensors-dbg is not set
+# CONFIG_packagegroup-lmsensors-dev is not set
 
 #
-# packagegroup-petalinux-display-debug 
+# packagegroup-xilinx-matchbox 
 #
-# CONFIG_packagegroup-petalinux-display-debug is not set
-# CONFIG_packagegroup-petalinux-display-debug-dbg is not set
-# CONFIG_packagegroup-petalinux-display-debug-dev is not set
+# CONFIG_packagegroup-xilinx-matchbox is not set
+# CONFIG_packagegroup-xilinx-matchbox-dbg is not set
+# CONFIG_packagegroup-xilinx-matchbox-dev is not set
 
 #
-# packagegroup-petalinux-lmsensors 
+# packagegroup-networking-stack 
 #
-# CONFIG_packagegroup-petalinux-lmsensors is not set
-# CONFIG_packagegroup-petalinux-lmsensors-dbg is not set
-# CONFIG_packagegroup-petalinux-lmsensors-dev is not set
+# CONFIG_packagegroup-networking-stack is not set
+# CONFIG_packagegroup-networking-stack-dbg is not set
+# CONFIG_packagegroup-networking-stack-dev is not set
 
 #
-# packagegroup-petalinux-matchbox 
+# packagegroup-opencv 
 #
-# CONFIG_packagegroup-petalinux-matchbox is not set
-# CONFIG_packagegroup-petalinux-matchbox-dbg is not set
-# CONFIG_packagegroup-petalinux-matchbox-dev is not set
+# CONFIG_packagegroup-opencv is not set
+# CONFIG_packagegroup-opencv-dbg is not set
+# CONFIG_packagegroup-opencv-dev is not set
 
 #
-# packagegroup-petalinux-networking-debug
+# packagegroup-xilinx-qt 
 #
-# CONFIG_packagegroup-petalinux-networking-debug is not set
-# CONFIG_packagegroup-petalinux-networking-debug-dbg is not set
-# CONFIG_packagegroup-petalinux-networking-debug-dev is not set
-
-#
-# packagegroup-petalinux-networking-stack 
-#
-# CONFIG_packagegroup-petalinux-networking-stack is not set
-# CONFIG_packagegroup-petalinux-networking-stack-dbg is not set
-# CONFIG_packagegroup-petalinux-networking-stack-dev is not set
-
-#
-# packagegroup-petalinux-ocicontainers 
-#
-# CONFIG_packagegroup-petalinux-ocicontainers is not set
-# CONFIG_packagegroup-petalinux-ocicontainers-dev is not set
-# CONFIG_packagegroup-petalinux-ocicontainers-dbg is not set
-
-#
-# packagegroup-petalinux-openamp 
-#
-# CONFIG_packagegroup-petalinux-openamp is not set
-# CONFIG_packagegroup-petalinux-openamp-dbg is not set
-# CONFIG_packagegroup-petalinux-openamp-dev is not set
-
-#
-# packagegroup-petalinux-opencv 
-#
-# CONFIG_packagegroup-petalinux-opencv is not set
-# CONFIG_packagegroup-petalinux-opencv-dbg is not set
-# CONFIG_packagegroup-petalinux-opencv-dev is not set
-
-#
-# packagegroup-petalinux-python-modules 
-#
-# CONFIG_packagegroup-petalinux-python-modules is not set
-# CONFIG_packagegroup-petalinux-python-modules-dbg is not set
-# CONFIG_packagegroup-petalinux-python-modules-dev is not set
-
-#
-# packagegroup-petalinux-qt 
-#
-# CONFIG_packagegroup-petalinux-qt is not set
-# CONFIG_packagegroup-petalinux-qt-dbg is not set
-# CONFIG_packagegroup-petalinux-qt-dev is not set
+# CONFIG_packagegroup-xilinx-qt is not set
+# CONFIG_packagegroup-xilinx-qt-dbg is not set
+# CONFIG_packagegroup-xilinx-qt-dev is not set
 # CONFIG_imageclass-populate-sdk-qt5 is not set
 
 #
-# packagegroup-petalinux-qt-extended 
+# packagegroup-xilinx-qt-extended 
 #
-# CONFIG_packagegroup-petalinux-qt-extended is not set
-# CONFIG_packagegroup-petalinux-qt-extended-dbg is not set
-# CONFIG_packagegroup-petalinux-qt-extended-dev is not set
+# CONFIG_packagegroup-xilinx-qt-extended is not set
+# CONFIG_packagegroup-xilinx-qt-extended-dbg is not set
+# CONFIG_packagegroup-xilinx-qt-extended-dev is not set
 
 #
-# packagegroup-petalinux-self-hosted 
+# packagegroup-self-hosted 
 #
-# CONFIG_packagegroup-petalinux-self-hosted is not set
-# CONFIG_packagegroup-petalinux-self-hosted-dbg is not set
-# CONFIG_packagegroup-petalinux-self-hosted-dev is not set
 
 #
-# packagegroup-petalinux-utils 
+# packagegroup-core-x11 
 #
-# CONFIG_packagegroup-petalinux-utils is not set
-# CONFIG_packagegroup-petalinux-utils-dbg is not set
-# CONFIG_packagegroup-petalinux-utils-dev is not set
-
-#
-# packagegroup-petalinux-v4lutils 
-#
-# CONFIG_packagegroup-petalinux-v4lutils is not set
-# CONFIG_packagegroup-petalinux-v4lutils-dbg is not set
-# CONFIG_packagegroup-petalinux-v4lutils-dev is not set
-
-#
-# packagegroup-petalinux-x11 
-#
-# CONFIG_packagegroup-petalinux-x11 is not set
-# CONFIG_packagegroup-petalinux-x11-dbg is not set
-# CONFIG_packagegroup-petalinux-x11-dev is not set
 
 #
 # Image Features
@@ -3965,20 +3761,21 @@ CONFIG_imagefeature-ssh-server-dropbear=y
 CONFIG_imagefeature-hwcodecs=y
 # CONFIG_imagefeature-package-management is not set
 CONFIG_imagefeature-debug-tweaks=y
-CONFIG_auto-login=y
+# CONFIG_imagefeature-empty-root-password is not set
+# CONFIG_imagefeature-serial-autologin-root is not set
+# CONFIG_Init-manager-systemd is not set
+CONFIG_Init-manager-sysvinit=y
 
 #
-# apps 
+# user packages 
 #
 CONFIG_gpio-demo=y
 # CONFIG_peekpoke is not set
 
 #
-# user packages 
-#
-
-#
 # PetaLinux RootFS Settings
 #
-CONFIG_ROOTFS_ROOT_PASSWD="root"
 CONFIG_ADD_EXTRA_USERS="petalinux:petalinux;"
+CONFIG_CREATE_NEW_GROUPS=""
+CONFIG_ADD_USERS_TO_GROUPS=""
+CONFIG_ADD_USERS_TO_SUDOERS=""
