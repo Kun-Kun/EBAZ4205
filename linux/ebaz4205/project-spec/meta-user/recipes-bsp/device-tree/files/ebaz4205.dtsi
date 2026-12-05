@@ -29,13 +29,7 @@
         compatible = "gpio-keys";
         autorepeat;
 
-        s2 {
-            label = "s2";
-            gpios = <&gpio0 20 1>;
-            linux,code = <102>;
-            wakeup-source;
-        };
-
+        /* GPIO 20 (s2) caused a continuous interrupt storm on this board. */
         s3 {
             label = "s3";
             gpios = <&gpio0 32 1>;
