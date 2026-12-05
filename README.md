@@ -19,8 +19,8 @@ This repository contains the Vivado and PetaLinux projects required to use the Z
 
 ### Software
 
-* Xilinx Vivado 2021.1
-* Xilinx PetaLinux 2021.1
+* Xilinx Vivado 2025.1 (optional hardware rebuild; the included XSA and bitstream are from 2021.1)
+* Xilinx PetaLinux 2025.1
 
 
 ## How to Build 

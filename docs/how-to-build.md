@@ -2,6 +2,8 @@
 
 ## Vivado Project (Optional)
 
+The included XSA and bitstream can be used without rebuilding Vivado. The Vivado Tcl project was exported from 2021.1; its regeneration with 2025.1 has not been verified.
+
 1. Change directory and launch Vivado GUI
 
     ```console
@@ -23,6 +25,8 @@
 
 
 ## PetaLinux Project
+
+Source the installed PetaLinux 2025.1 environment before running these commands.
 
 1. Update Hardware Description (Optional)
 
@@ -58,7 +62,7 @@
     ```console
     $ # Change to the petalinux project directory
     $ cd ./linux/ebaz4205
-    $ cd ./images/linux
+    $ # Stay in ./linux/ebaz4205; PetaLinux 2025.1 writes images to ./build/images/linux
     $ # Unmount all microSD card partitions
     $ sudo umount /path/to/mountpoint
     $ # Create two partitions
@@ -72,10 +76,10 @@
     ```console
     $ # Mount the first partition and copy the files
     $ sudo mount /dev/sdX1 /path/to/mountpoint
-    $ cp BOOT.BIN boot.scr image.ub /path/to/mountpoint
+    $ cp BOOT.BIN build/images/linux/boot.scr build/images/linux/image.ub /path/to/mountpoint
     $ sudo umount /path/to/mountpoint
     $ # Write rootfs. If the second partition is mounted, unmount it before dd command
     $ sudo umount /dev/sdX2
-    $ sudo dd if=rootfs.ext4 of=/dev/sdX2
+    $ sudo dd if=build/images/linux/rootfs.ext4 of=/dev/sdX2
     $ sudo resize2fs /dev/sdX2
     ```

@@ -2,6 +2,13 @@
 */*/rootfs_config.old
 build/
 images/linux/
+/BOOT.BIN
+/project-spec/configs/.statistics
+/project-spec/configs/configs/
+/project-spec/configs/flash_parts.txt
+/project-spec/configs/gen-machineconf.log.old
+/project-spec/configs/plnx_syshw_data
+/project-spec/configs/rootfsconfigs/
 pre-built/linux/
 .petalinux/*
 !.petalinux/metadata

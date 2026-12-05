@@ -5,7 +5,7 @@
         ethernet0 = &gem0;
         serial0 = &uart1;
         mmc0 = &sdhci0;
-        nand0 = &nand0;
+        nand0 = &nfc0;
     };
 
     gpio-leds {
@@ -67,7 +67,7 @@
     status = "okay";
 };
 
-&nand0 {
+&nfc0 {
     status = "disabled";
 };
 
