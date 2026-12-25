@@ -165,8 +165,14 @@ set obj [get_filesets sources_1]
 
 # Set 'sources_1' fileset properties
 set obj [get_filesets sources_1]
-set_property -name "top" -value "ebaz4205_wrapper" -objects $obj
 set_property -name "top_auto_set" -value "0" -objects $obj
+
+# The AXI pulse generator is a reusable RTL module referenced by the block design.
+set pulse_rtl_dir [file normalize [file join [file dirname [info script]] ip pulse_generator rtl]]
+add_files -norecurse -fileset sources_1 [list \
+  [file join $pulse_rtl_dir pulse_generator_core.v] \
+  [file join $pulse_rtl_dir pulse_generator_axi.v]]
+update_compile_order -fileset sources_1
 
 # Create 'constrs_1' fileset (if not found)
 if {[string equal [get_filesets -quiet constrs_1] ""]} {
@@ -233,6 +239,9 @@ proc cr_bd_ebaz4205 { parentCell } {
   if { $bCheckIPs == 1 } {
      set list_check_ips "\ 
   xilinx.com:ip:processing_system7:5.5\
+  xilinx.com:ip:axi_interconnect:2.1\
+  xilinx.com:ip:proc_sys_reset:5.0\
+  xilinx.com:ip:xlconstant:1.1\
   xilinx.com:ip:xlconcat:2.1\
   xilinx.com:ip:xlslice:1.0\
   "
@@ -304,6 +313,11 @@ proc cr_bd_ebaz4205 { parentCell } {
    CONFIG.FREQ_HZ {25000000} \
  ] $FCLK_CLK3_0
   set LED [ create_bd_port -dir O -from 1 -to 0 LED ]
+  set pulse_in [ create_bd_port -dir I pulse_in ]
+  set pulse_in_2 [ create_bd_port -dir I pulse_in_2 ]
+  set pulse_out [ create_bd_port -dir O pulse_out ]
+  set pulse_out_2 [ create_bd_port -dir O pulse_out_2 ]
+  set pulse_out_2_n [ create_bd_port -dir O pulse_out_2_n ]
   set enet0_gmii_rxd [ create_bd_port -dir I -from 3 -to 0 enet0_gmii_rxd ]
   set enet0_gmii_txd [ create_bd_port -dir O -from 3 -to 0 enet0_gmii_txd ]
 
@@ -683,8 +697,19 @@ Flash#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#UART 1#UART\
    CONFIG.PCW_USB0_RESET_ENABLE {0} \
    CONFIG.PCW_USB1_RESET_ENABLE {0} \
    CONFIG.PCW_USB_RESET_ENABLE {1} \
-   CONFIG.PCW_USE_M_AXI_GP0 {0} \
+   CONFIG.PCW_EN_CLK0_PORT {1} \
+   CONFIG.PCW_USE_M_AXI_GP0 {1} \
  ] $processing_system7_0
+
+  set axi_interconnect_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_interconnect_0 ]
+  set_property -dict [ list CONFIG.NUM_MI {1} CONFIG.NUM_SI {1} ] $axi_interconnect_0
+
+  set rst_ps7_0_50M [ create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_ps7_0_50M ]
+
+  set constant_high [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 constant_high ]
+  set_property -dict [ list CONFIG.CONST_VAL {1} ] $constant_high
+
+  set pulse_generator_0 [ create_bd_cell -type module -reference pulse_generator_axi pulse_generator_0 ]
 
   # Create instance: xlconcat_0, and set properties
   set xlconcat_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat:2.1 xlconcat_0 ]
@@ -715,6 +740,8 @@ Flash#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#UART 1#UART\
   connect_bd_intf_net -intf_net processing_system7_0_DDR [get_bd_intf_ports DDR] [get_bd_intf_pins processing_system7_0/DDR]
   connect_bd_intf_net -intf_net processing_system7_0_FIXED_IO [get_bd_intf_ports FIXED_IO] [get_bd_intf_pins processing_system7_0/FIXED_IO]
   connect_bd_intf_net -intf_net processing_system7_0_MDIO_ETHERNET_0 [get_bd_intf_ports MDIO_ETHERNET_0_0] [get_bd_intf_pins processing_system7_0/MDIO_ETHERNET_0]
+  connect_bd_intf_net [get_bd_intf_pins processing_system7_0/M_AXI_GP0] [get_bd_intf_pins axi_interconnect_0/S00_AXI]
+  connect_bd_intf_net [get_bd_intf_pins axi_interconnect_0/M00_AXI] [get_bd_intf_pins pulse_generator_0/S_AXI]
 
   # Create port connections
   connect_bd_net -net ENET0_GMII_RX_CLK_0_1 [get_bd_ports ENET0_GMII_RX_CLK_0] [get_bd_pins processing_system7_0/ENET0_GMII_RX_CLK]
@@ -728,8 +755,31 @@ Flash#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#UART 1#UART\
   connect_bd_net -net xlconcat_0_dout [get_bd_pins processing_system7_0/ENET0_GMII_RXD] [get_bd_pins xlconcat_0/dout]
   connect_bd_net -net xlslice_0_Dout [get_bd_ports enet0_gmii_txd] [get_bd_pins xlslice_0/Dout]
   connect_bd_net -net xlslice_1_Dout [get_bd_ports LED] [get_bd_pins xlslice_1/Dout]
+  connect_bd_net [get_bd_ports pulse_in] [get_bd_pins pulse_generator_0/pulse_in]
+  connect_bd_net [get_bd_ports pulse_in_2] [get_bd_pins pulse_generator_0/pulse_in_2]
+  connect_bd_net [get_bd_ports pulse_out] [get_bd_pins pulse_generator_0/pulse_out]
+  connect_bd_net [get_bd_ports pulse_out_2] [get_bd_pins pulse_generator_0/pulse_out_2]
+  connect_bd_net [get_bd_ports pulse_out_2_n] [get_bd_pins pulse_generator_0/pulse_out_2_n]
+  connect_bd_net [get_bd_pins processing_system7_0/FCLK_CLK0] \
+    [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] \
+    [get_bd_pins axi_interconnect_0/ACLK] \
+    [get_bd_pins axi_interconnect_0/S00_ACLK] \
+    [get_bd_pins axi_interconnect_0/M00_ACLK] \
+    [get_bd_pins pulse_generator_0/s_axi_aclk] \
+    [get_bd_pins rst_ps7_0_50M/slowest_sync_clk]
+  connect_bd_net [get_bd_pins processing_system7_0/FCLK_RESET0_N] [get_bd_pins rst_ps7_0_50M/ext_reset_in]
+  # The unused auxiliary reset is active low. Keep it deasserted.
+  connect_bd_net [get_bd_pins constant_high/dout] \
+    [get_bd_pins rst_ps7_0_50M/dcm_locked] \
+    [get_bd_pins rst_ps7_0_50M/aux_reset_in]
+  connect_bd_net [get_bd_pins rst_ps7_0_50M/interconnect_aresetn] [get_bd_pins axi_interconnect_0/ARESETN]
+  connect_bd_net [get_bd_pins rst_ps7_0_50M/peripheral_aresetn] \
+    [get_bd_pins axi_interconnect_0/S00_ARESETN] \
+    [get_bd_pins axi_interconnect_0/M00_ARESETN] \
+    [get_bd_pins pulse_generator_0/s_axi_aresetn]
 
   # Create address segments
+  assign_bd_address -offset 0x43C00000 -range 0x00010000 [get_bd_addr_segs pulse_generator_0/S_AXI/reg0]
 
 
   # Restore current instance
@@ -751,6 +801,8 @@ if { [get_property IS_LOCKED [ get_files -norecurse ebaz4205.bd] ] == 1  } {
   set wrapper_path [make_wrapper -fileset sources_1 -files [ get_files -norecurse ebaz4205.bd] -top]
   add_files -norecurse -fileset sources_1 $wrapper_path
 }
+set_property top ebaz4205_wrapper [get_filesets sources_1]
+update_compile_order -fileset sources_1
 
 
 set idrFlowPropertiesConstraints ""

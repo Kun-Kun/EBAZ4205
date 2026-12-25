@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EBAZ4205 Pulse Generator</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101721; color: #edf2f7; }
+  body { max-width: 720px; padding: 32px 18px; margin: auto; }
+  h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); margin: 0 0 8px; }
+  p { line-height: 1.5; color: #b1bfce; }
+  section { background: #192433; border: 1px solid #33465b; border-radius: 14px; padding: 20px; margin: 20px 0; }
+  fieldset { display: grid; gap: 14px; border: 0; padding: 0; margin: 0; }
+  .timing { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  label { display: grid; gap: 6px; }
+  label.output { margin-bottom: 14px; }
+  label.check { display: flex; align-items: center; gap: 8px; }
+  small { color: #b1bfce; }
+  input, select, button { font: inherit; }
+  input[type=number], select { box-sizing: border-box; width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #566d85; background: #101721; color: inherit; }
+  input[type=checkbox] { accent-color: #71dfc0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  button { cursor: pointer; padding: 9px 13px; border-radius: 6px; border: 1px solid #566d85; background: #25364a; color: inherit; }
+  button[type=submit] { background: #71dfc0; border-color: #71dfc0; color: #0b2a24; font-weight: 650; }
+  button:disabled { cursor: wait; opacity: .65; }
+  :focus-visible { outline: 2px solid #71dfc0; outline-offset: 3px; }
+  #status { min-height: 1.5em; margin-bottom: 0; }
+  #status[data-error] { color: #ffaaaa; }
+  pre { overflow: auto; margin-bottom: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>EBAZ4205 Pulse Generator</h1>
+  <p>50 MHz clock (20 ns per count)</p>
+</header>
+<section aria-label="Pulse settings">
+  <form id="settings">
+    <label class="output">Channel
+      <select id="output">
+        <option value="l19">1 · J20 → L19</option>
+        <option value="l20">2 · J18 → L20</option>
+      </select>
+    </label>
+    <fieldset id="controls" disabled>
+      <label>Mode
+        <select id="mode">
+          <option value="0">Single pulse</option>
+          <option value="1">Continuous pulse</option>
+        </select>
+      </label>
+      <label>Trigger input
+        <select id="trigger-source">
+          <option value="0">Real input</option>
+          <option value="1">Virtual input (EXEC)</option>
+        </select>
+      </label>
+      <div class="timing">
+        <label><span id="label-a">External trigger delay</span>
+          <input id="duration-a" type="number" min="0" max="65535" step="1" required>
+          <small id="time-a"></small>
+        </label>
+        <label><span id="label-b">Pulse width</span>
+          <input id="duration-b" type="number" min="0" max="65535" step="1" required>
+          <small id="time-b"></small>
+        </label>
+      </div>
+      <label class="check"><input id="invert-input" type="checkbox"> Trigger on falling edge</label>
+      <label class="check"><input id="invert-output" type="checkbox"> Idle high (active-low pulses)</label>
+      <label class="check"><input id="enabled" type="checkbox"> Enable pulses on apply</label>
+    </fieldset>
+    <div class="actions">
+      <button id="apply" type="submit" disabled>Apply settings</button>
+      <button id="trigger" type="button" title="Enable single-pulse mode with the virtual input selected" disabled>Trigger pulse</button>
+      <button id="refresh" type="button">Read registers</button>
+      <button id="disable" type="button" disabled>Disable pulses</button>
+    </div>
+  </form>
+  <p id="status" role="status">Reading registers…</p>
+</section>
+<section aria-label="Input guard intervals">
+  <p>Minimum time between single-pulse starts from each input. Set to 0 to disable that guard.</p>
+  <div class="timing">
+    <form id="guard-real-form">
+      <label>Real input guard (cycles)
+        <input id="guard-real" type="number" min="0" max="4294967295" step="1" required disabled>
+        <small id="time-guard-real"></small>
+      </label>
+      <div class="actions"><button id="apply-guard-real" type="submit" disabled>Apply real guard</button></div>
+    </form>
+    <form id="guard-virtual-form">
+      <label>Virtual input guard (cycles)
+        <input id="guard-virtual" type="number" min="0" max="4294967295" step="1" required disabled>
+        <small id="time-guard-virtual"></small>
+      </label>
+      <div class="actions"><button id="apply-guard-virtual" type="submit" disabled>Apply virtual guard</button></div>
+    </form>
+  </div>
+</section>
+<section aria-label="Register readback">
+  <strong>Register readback</strong>
+  <pre id="registers">Waiting for the board…</pre>
+</section>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const output = byId('output');
+const mode = byId('mode');
+const source = byId('trigger-source');
+const a = byId('duration-a');
+const b = byId('duration-b');
+const guardReal = byId('guard-real');
+const guardVirtual = byId('guard-virtual');
+const invertInput = byId('invert-input');
+const invertOutput = byId('invert-output');
+const enabled = byId('enabled');
+const triggerButton = byId('trigger');
+const status = byId('status');
+let current;
+let busy = false;
+
+function updateTiming() {
+  const continuous = mode.value === '1';
+  byId('label-a').textContent = continuous ? 'ON duration' : 'External trigger delay';
+  byId('label-b').textContent = continuous ? 'OFF duration' : 'Pulse width';
+  source.disabled = continuous;
+  invertInput.disabled = continuous || source.value === '1';
+  for (const [input, label] of [[a, 'time-a'], [b, 'time-b'], [guardReal, 'time-guard-real'], [guardVirtual, 'time-guard-virtual']]) {
+    byId(label).textContent = Number.isFinite(input.valueAsNumber)
+      ? `${input.valueAsNumber} cycles · ${(input.valueAsNumber / 50).toFixed(2)} µs`
+      : `0–${input.max} cycles`;
+  }
+}
+
+function showState(state, settings) {
+  current = state;
+  const hex = (value, digits = 4) => '0x' + value.toString(16).toUpperCase().padStart(digits, '0');
+  const base = output.value === 'l20' ? 0x43C00020 : 0x43C00000;
+  if (!settings || settings.duration_a !== undefined || settings.disable === 1) {
+    a.value = state.duration_a;
+    b.value = state.duration_b;
+    mode.value = state.control & 1;
+    source.value = (state.control >> 2) & 1;
+    enabled.checked = Boolean(state.control & 2);
+    invertInput.checked = Boolean(state.polarity & 1);
+    invertOutput.checked = Boolean(state.polarity & 2);
+  }
+  if (!settings || settings.guard_real !== undefined) guardReal.value = state.guard_real;
+  if (!settings || settings.guard_virtual !== undefined) guardVirtual.value = state.guard_virtual;
+  updateTiming();
+  byId('registers').textContent = [
+    `${hex(base, 8)}  DURATION_A  ${hex(state.duration_a)}`,
+    `${hex(base + 4, 8)}  DURATION_B  ${hex(state.duration_b)}`,
+    `${hex(base + 8, 8)}  POLARITY    ${hex(state.polarity)}`,
+    `${hex(base + 12, 8)}  CONTROL     ${hex(state.control)}`,
+    `${hex(base + 0x14, 8)}  GUARD_REAL     ${hex(state.guard_real, 8)}`,
+    `${hex(base + 0x18, 8)}  GUARD_VIRTUAL  ${hex(state.guard_virtual, 8)}`
+  ].join('\n');
+}
+
+async function request(settings, message) {
+  if (busy) return;
+  busy = true;
+  for (const id of ['output', 'controls', 'apply', 'refresh', 'disable', 'trigger',
+    'guard-real', 'guard-virtual', 'apply-guard-real', 'apply-guard-virtual']) {
+    byId(id).disabled = true;
+  }
+  status.removeAttribute('data-error');
+  status.textContent = settings ? 'Writing registers…' : 'Reading registers…';
+  try {
+    const options = {cache: 'no-store'};
+    if (settings) {
+      options.method = 'POST';
+      options.headers = {'X-Pulse-Request': '1'};
+      options.body = new URLSearchParams(settings).toString();
+      options.headers['Content-Type'] = 'application/x-www-form-urlencoded';
+    }
+    const response = await fetch(`/cgi-bin/registers?output=${output.value}`, options);
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      throw new Error(`API returned HTTP ${response.status}`);
+    }
+    const state = await response.json();
+    if (!response.ok) throw new Error(state.error || `HTTP ${response.status}`);
+    showState(state, settings);
+    status.textContent = `${message} ${output.value.toUpperCase()} pulses ${state.control & 2 ? 'enabled' : 'disabled'}.`;
+  } catch (error) {
+    status.setAttribute('data-error', '');
+    status.textContent = error.message;
+  } finally {
+    busy = false;
+    output.disabled = false;
+    byId('controls').disabled = !current;
+    byId('apply').disabled = !current;
+    guardReal.disabled = !current;
+    guardVirtual.disabled = !current;
+    byId('apply-guard-real').disabled = !current;
+    byId('apply-guard-virtual').disabled = !current;
+    byId('disable').disabled = !current;
+    byId('refresh').disabled = false;
+    triggerButton.disabled = current?.control !== 6 || current.duration_b === 0;
+  }
+}
+
+output.addEventListener('change', () => {
+  current = undefined;
+  byId('registers').textContent = 'Reading registers…';
+  request(null, 'Registers read.');
+});
+byId('settings').addEventListener('submit', event => {
+  event.preventDefault();
+  request({
+    duration_a: a.valueAsNumber,
+    duration_b: b.valueAsNumber,
+    polarity: Number(invertInput.checked) + 2 * Number(invertOutput.checked),
+    control: Number(mode.value) + 2 * Number(enabled.checked) + 4 * Number(source.value)
+  }, 'Settings applied.');
+});
+byId('guard-real-form').addEventListener('submit', event => {
+  event.preventDefault();
+  request({guard_real: guardReal.valueAsNumber}, 'Real input guard applied.');
+});
+byId('guard-virtual-form').addEventListener('submit', event => {
+  event.preventDefault();
+  request({guard_virtual: guardVirtual.valueAsNumber}, 'Virtual input guard applied.');
+});
+triggerButton.addEventListener('click', () => request({exec: 1}, 'Pulse trigger sent.'));
+byId('refresh').addEventListener('click', () => request(null, 'Registers read.'));
+byId('disable').addEventListener('click', () => request({disable: 1}, 'Registers updated.'));
+for (const input of [mode, source, a, b, guardReal, guardVirtual]) input.addEventListener('input', updateTiming);
+request(null, 'Registers read.');
+</script>
+</body>
+</html>

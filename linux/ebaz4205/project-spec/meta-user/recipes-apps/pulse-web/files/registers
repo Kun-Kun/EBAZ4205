@@ -1,0 +1,124 @@
+#!/bin/sh
+# BusyBox httpd CGI. The only addresses this API can access are listed below.
+reply() {
+    printf 'Status: %s\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n%s\n' "$1" "$2"
+    exit 0
+}
+
+unavailable() {
+    reply '503 Service Unavailable' '{"error":"Pulse registers are unavailable"}'
+}
+
+case "$HTTP_HOST" in
+    "${PULSE_WEB_HOST:-127.0.0.1}"|"${PULSE_WEB_HOST:-127.0.0.1}":8080) ;;
+    127.0.0.1|127.0.0.1:*|localhost|localhost:*)
+        [ "${PULSE_WEB_HOST:-127.0.0.1}" = 127.0.0.1 ] ||
+            reply '403 Forbidden' '{"error":"Use the board Ethernet address"}'
+        ;;
+    *) reply '403 Forbidden' '{"error":"Use the address the server is listening on"}' ;;
+esac
+
+case "$QUERY_STRING" in
+    ''|output=l19) base=0x43C00000 ;;
+    output=l20) base=0x43C00020 ;;
+    *) reply '400 Bad Request' '{"error":"Expected output=l19 or output=l20"}' ;;
+esac
+
+case "$REQUEST_METHOD" in
+    GET) ;;
+    POST)
+        # A browser cannot put this header on a cross-origin request without CORS.
+        [ "$HTTP_X_PULSE_REQUEST" = 1 ] ||
+            reply '403 Forbidden' '{"error":"X-Pulse-Request: 1 is required"}'
+        [ "$CONTENT_TYPE" = application/x-www-form-urlencoded ] ||
+            reply '415 Unsupported Media Type' '{"error":"Use application/x-www-form-urlencoded"}'
+        case "$CONTENT_LENGTH" in
+            [1-9]|[1-9][0-9]) ;;
+            *) reply '400 Bad Request' '{"error":"Invalid request body length"}' ;;
+        esac
+
+        body=$(busybox dd bs=1 count="$CONTENT_LENGTH" 2>/dev/null) ||
+            reply '400 Bad Request' '{"error":"Cannot read request body"}'
+        [ "${#body}" -eq "$CONTENT_LENGTH" ] ||
+            reply '400 Bad Request' '{"error":"Request body length does not match"}'
+        case "$body" in
+            disable=1|exec=1) ;;
+            guard_real=*|guard_virtual=*)
+                guard=${body#*=}
+                case "$guard" in
+                    ''|*[!0-9]*|0[0-9]*)
+                        reply '400 Bad Request' '{"error":"Expected a decimal guard interval in cycles"}' ;;
+                esac
+                if [ "${#guard}" -gt 10 ] || [ "$guard" -gt 4294967295 ]; then
+                    reply '400 Bad Request' '{"error":"Guard interval must be between 0 and 4294967295 cycles"}'
+                fi
+                ;;
+            *)
+                printf '%s\n' "$body" | busybox grep -Eq '^duration_a=(0|[1-9][0-9]{0,4})&duration_b=(0|[1-9][0-9]{0,4})&polarity=[0-3]&control=[0-7]$' ||
+                    reply '400 Bad Request' '{"error":"Expected duration_a, duration_b, polarity and control in that order"}'
+                IFS='&' read -r first second third fourth <<VALUES
+$body
+VALUES
+                a=${first#duration_a=}
+                b=${second#duration_b=}
+                polarity=${third#polarity=}
+                control=${fourth#control=}
+                if [ "$body" != "duration_a=$a&duration_b=$b&polarity=$polarity&control=$control" ] ||
+                    [ "$a" -gt 65535 ] || [ "$b" -gt 65535 ]; then
+                    reply '400 Bad Request' '{"error":"Duration must be between 0 and 65535 cycles"}'
+                fi
+                ;;
+        esac
+        ;;
+    *)
+        printf 'Allow: GET, POST\r\n'
+        reply '405 Method Not Allowed' '{"error":"Use GET or POST"}'
+        ;;
+esac
+
+[ -r /proc/device-tree/pl-bus/pulse_generator_axi@43c00000/compatible ] || unavailable
+umask 077
+{ exec 9>/run/pulse-web.lock; } || unavailable
+busybox flock -x 9 || unavailable
+
+control_addr=$((base + 0x0C))
+guard_real_addr=$((base + 0x14))
+guard_virtual_addr=$((base + 0x18))
+case "$REQUEST_METHOD:$body" in
+    POST:disable=1)
+        control=$(busybox devmem "$control_addr" 32) || unavailable
+        busybox devmem "$control_addr" 32 "$((control & 5))" || unavailable
+        ;;
+    POST:guard_real=*)
+        busybox devmem "$guard_real_addr" 32 "$guard" || unavailable
+        ;;
+    POST:guard_virtual=*)
+        busybox devmem "$guard_virtual_addr" 32 "$guard" || unavailable
+        ;;
+    POST:exec=1) ;;
+    POST:*)
+        # Keep the generator disabled while updating its timing and polarity.
+        busybox devmem "$control_addr" 32 0 &&
+            busybox devmem "$((base))" 32 "$a" &&
+            busybox devmem "$((base + 0x04))" 32 "$b" &&
+            busybox devmem "$((base + 0x08))" 32 "$polarity" &&
+            busybox devmem "$control_addr" 32 "$control" || unavailable
+        ;;
+esac
+
+a=$(busybox devmem "$((base))" 32) || unavailable
+b=$(busybox devmem "$((base + 0x04))" 32) || unavailable
+polarity=$(busybox devmem "$((base + 0x08))" 32) || unavailable
+control=$(busybox devmem "$control_addr" 32) || unavailable
+guard_real=$(busybox devmem "$guard_real_addr" 32) || unavailable
+guard_virtual=$(busybox devmem "$guard_virtual_addr" 32) || unavailable
+
+if [ "$REQUEST_METHOD" = POST ] && [ "$body" = 'exec=1' ]; then
+    if [ "$((control & 7))" -ne 6 ] || [ "$((b))" -eq 0 ]; then
+        reply '409 Conflict' '{"error":"Select the virtual input and enable single pulse mode with a nonzero width"}'
+    fi
+    busybox devmem "$((base + 0x10))" 32 1 || unavailable
+fi
+
+reply '200 OK' "$(printf '{"duration_a":%d,"duration_b":%d,"polarity":%d,"control":%d,"guard_real":%u,"guard_virtual":%u,"clock_hz":50000000}' \
+    "$a" "$b" "$polarity" "$control" "$guard_real" "$guard_virtual")"

@@ -50,3 +50,15 @@ set_property PACKAGE_PIN W13 [get_ports {LED[1]}]
 # Red LED
 set_property IOSTANDARD LVCMOS33 [get_ports {LED[0]}]
 set_property PACKAGE_PIN W14 [get_ports {LED[0]}]
+
+# Pulse generator trigger inputs and outputs.
+set_property IOSTANDARD LVCMOS33 [get_ports pulse_in]
+set_property PACKAGE_PIN J20 [get_ports pulse_in]
+set_property IOSTANDARD LVCMOS33 [get_ports pulse_in_2]
+set_property PACKAGE_PIN J18 [get_ports pulse_in_2]
+set_property IOSTANDARD LVCMOS33 [get_ports pulse_out]
+set_property PACKAGE_PIN L19 [get_ports pulse_out]
+set_property IOSTANDARD LVCMOS33 [get_ports pulse_out_2]
+set_property PACKAGE_PIN L20 [get_ports pulse_out_2]
+set_property IOSTANDARD LVCMOS33 [get_ports pulse_out_2_n]
+set_property PACKAGE_PIN L17 [get_ports pulse_out_2_n]

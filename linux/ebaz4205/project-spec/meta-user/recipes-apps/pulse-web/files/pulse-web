@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 /usr/libexec/pulse-web/pulse-ws.py "${1:-127.0.0.1}"

@@ -3750,6 +3750,7 @@ CONFIG_Init-manager-sysvinit=y
 #
 CONFIG_gpio-demo=y
 # CONFIG_peekpoke is not set
+CONFIG_pulse-web=y
 
 #
 # PetaLinux RootFS Settings

@@ -16,4 +16,7 @@
 /vivado/*
 !/vivado/*.tcl
 !/vivado/export/
+!/vivado/ip/
+/vivado/ip/*
+!/vivado/ip/pulse_generator/
 

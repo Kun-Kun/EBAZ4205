@@ -5,7 +5,7 @@ if [ -f ./build/images/linux/zynq_fsbl.elf ]; then
     petalinux-package boot \
         --force \
         --fsbl ./build/images/linux/zynq_fsbl.elf \
-        --fpga ./project-spec/hw-description/ebaz4205_wrapper.bit \
+        --fpga ./project-spec/hw-description/ebaz4205_pulse.bit \
         --u-boot ./build/images/linux/u-boot.elf \
         --dtb ./build/images/linux/system.dtb \
         --output ./BOOT.BIN
@@ -14,7 +14,7 @@ else
         --boot \
         --force \
         --fsbl ./images/linux/zynq_fsbl.elf \
-        --fpga ./project-spec/hw-description/ebaz4205_wrapper.bit \
+        --fpga ./project-spec/hw-description/ebaz4205_pulse.bit \
         --u-boot
 fi
 

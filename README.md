@@ -19,7 +19,7 @@ This repository contains the Vivado and PetaLinux projects required to use the Z
 
 ### Software
 
-* Xilinx Vivado 2025.1 (optional hardware rebuild; the included XSA and bitstream are from 2021.1)
+* Xilinx Vivado 2025.1 (optional hardware rebuild; the included XSA and bitstream contain the AXI pulse generator)
 * Xilinx PetaLinux 2025.1
 
 
@@ -31,6 +31,10 @@ This repository contains the Vivado and PetaLinux projects required to use the Z
 ## Demo Application
 
 * [GPIO Demo Application for Zynq EBAZ4205 Board](./linux/ebaz4205/project-spec/meta-user/recipes-apps/gpio-demo/README.md)
+
+## AXI Pulse Generator
+
+* [Pulse generator register map and pin connections](./vivado/ip/pulse_generator/README.md)
 
 
 ## References

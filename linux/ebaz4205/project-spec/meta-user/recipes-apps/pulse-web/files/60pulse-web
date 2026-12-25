@@ -1,0 +1,42 @@
+#!/bin/sh
+# Run after 50default, which assigns or removes the DHCP address.
+case "$interface" in
+    eth*|en*) ;;
+    *) exit 0 ;;
+esac
+case "$1" in
+    bound|renew)
+        case "$ip" in
+            ''|*[!0-9.]*|0.0.0.0) exit 0 ;;
+        esac
+        ;;
+    deconfig) ;;
+    *) exit 0 ;;
+esac
+
+state=/run/pulse-web-lan.state
+umask 077
+exec 9>/run/pulse-web-lan.lock
+busybox flock -x 9 || exit 1
+
+if read -r pid address 2>/dev/null < "$state"; then
+    case "$pid" in
+        ''|*[!0-9]*) ;;
+        *)
+            command=$(tr '\000' ' ' 2>/dev/null < "/proc/$pid/cmdline")
+            if [ "$command" = "/usr/bin/python3 /usr/libexec/pulse-web/pulse-ws.py $address " ]; then
+                if [ "$1" != deconfig ] && [ "$ip" = "$address" ]; then
+                    exit 0
+                fi
+                kill "$pid" 2>/dev/null || true
+            elif [ "$command" = "busybox httpd -f -p $address:8080 -h /usr/share/pulse-web " ]; then
+                kill "$pid" 2>/dev/null || true
+            fi
+            ;;
+    esac
+    rm -f "$state"
+fi
+
+[ "$1" != deconfig ] || exit 0
+/usr/sbin/pulse-web "$ip" </dev/null >/run/pulse-web-lan.log 2>&1 9>&- &
+printf '%s %s\n' "$!" "$ip" > "$state"
